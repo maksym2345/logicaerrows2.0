@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -481,6 +481,8 @@
         .tut-btn.next { background: #2196f3; color: #fff; }
         .tut-btn.skip:hover { background: #ddd; }
         .tut-btn.next:hover { background: #1976d2; }
+        .tut-cat { font-size: 56px; line-height: 1; text-align: center; margin-bottom: 6px; animation: tutCatWiggle 2.4s ease-in-out infinite; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        @keyframes tutCatWiggle { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
 
     </style>
 </head>
@@ -497,6 +499,7 @@
         <button class="time-toggle-btn" id="worlds-toggle">💾 Світи</button>
         <button class="time-toggle-btn" id="mp-toggle">🌐 Мультиплеєр</button>
         <button class="time-toggle-btn" id="guide-toggle">📖 Гайд</button>
+        <button class="time-toggle-btn" id="levels-toggle">🎯 Рівні</button>
     </div>
     <div id="speed-ui">
         <button class="speed-btn" data-speed="3">3 т/с</button>
@@ -586,6 +589,30 @@
         <input type="text" id="guide-search" placeholder="Пошук деталі..." autocomplete="off">
         <div id="guide-list"></div>
         <button class="modal-btn" id="guide-close-btn" style="background:#555; color:#fff;">Закрити</button>
+    </div>
+
+    <div id="levels-modal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#1e375a; border:3px solid #3b66c4; padding:16px; border-radius:12px; z-index:2000; width:360px; max-width:94vw; flex-direction:column; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,0.5); color:#fff;">
+        <div class="tut-cat" style="font-size:48px; text-align:center; margin-bottom:2px;">🐱</div>
+        <h3 style="margin:0; font-size:14px; text-align:center;">🎯 Рівні (кіт-посібник)</h3>
+        <p style="margin:0; font-size:12px; opacity:0.9; text-align:center;">Обери рівень — кіт підкаже, що робити.</p>
+        <div id="levels-list" style="max-height:52vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+        <button class="modal-btn" id="levels-close-btn" style="background:#555; color:#fff;">Закрити</button>
+    </div>
+
+    <div id="level-cat-helper" style="display:none; position:fixed; top:40%; right:12px; z-index:150; background:#fff; border:3px solid #fbc02d; border-radius:14px; padding:14px 12px; width:300px; color:#222; box-shadow:0 6px 24px rgba(0,0,0,0.45); font-family:inherit;">
+        <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:8px;">
+            <div style="font-size:40px; line-height:1;">🐱</div>
+            <div style="flex:1;">
+                <div id="level-cat-title" style="font-weight:bold; color:#1e375a; font-size:13px;"></div>
+                <div id="level-cat-step" style="font-size:10px; color:#888; margin-top:2px;"></div>
+            </div>
+            <button id="level-cat-close" style="background:transparent; border:none; color:#1e375a; cursor:pointer; font-size:16px; opacity:0.6;">✕</button>
+        </div>
+        <div id="level-cat-text" style="font-size:13px; line-height:1.5; margin-bottom:10px;"></div>
+        <div style="display:flex; gap:6px;">
+            <button id="level-cat-next" style="flex:1; background:#1e375a; color:#fff; border:none; border-radius:6px; padding:6px 8px; font-size:11px; font-weight:bold; cursor:pointer;">Далі</button>
+            <button id="level-cat-hide" style="background:#e0e0e0; color:#1e375a; border:none; border-radius:6px; padding:6px 8px; font-size:11px; font-weight:bold; cursor:pointer;">Приховати</button>
+        </div>
     </div>
 
     <div id="hints">
@@ -789,6 +816,7 @@
                 <div class="matrix-cell"><div class="matrix-item" data-id="multiplexer"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7" stroke="#2196f3" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 12h12l6 0" stroke="#2196f3" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="12" r="2" fill="#2196f3"/><path d="M7 5l6 7-6 7" stroke="#64b5f6" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M7 12l14 0" stroke="#64b5f6" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M7 19l6-7" stroke="#64b5f6" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="block-title">Мультиплексор</div></div>
                 <div class="matrix-cell"><div class="matrix-item" data-id="demultiplexer"><svg viewBox="0 0 24 24"><circle cx="3" cy="12" r="2" fill="#e91e63"/><path d="M5 12h12" stroke="#e91e63" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 12l6-7" stroke="#e91e63" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 12h6" stroke="#e91e63" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 12l6 7" stroke="#e91e63" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 12l6-3" stroke="#f48fb1" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M17 12l6 3" stroke="#f48fb1" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="block-title">Демультиплексор</div></div>
                 <div class="matrix-cell"><div class="matrix-item" data-id="signal_ram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#37474f" stroke="#78909c" stroke-width="1.5"/><rect x="5" y="5" width="6" height="4" rx="1" fill="#263238" stroke="#546e7a" stroke-width="0.8"/><rect x="13" y="5" width="6" height="4" rx="1" fill="#263238" stroke="#546e7a" stroke-width="0.8"/><rect x="5" y="11" width="6" height="4" rx="1" fill="#263238" stroke="#546e7a" stroke-width="0.8"/><rect x="13" y="11" width="6" height="4" rx="1" fill="#263238" stroke="#546e7a" stroke-width="0.8"/><circle cx="8" cy="7" r="1" fill="#4caf50"/><circle cx="16" cy="7" r="1" fill="#f44336"/><circle cx="8" cy="13" r="1" fill="#2196f3"/><circle cx="16" cy="13" r="1" fill="#ffca28"/></svg></div><div class="block-title">RAM-регістр</div></div>
+                <div class="matrix-cell"><div class="matrix-item" data-id="script_block"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#4a148c" stroke="#ab47bc" stroke-width="1.5"/><text x="12" y="15" text-anchor="middle" font-size="8" fill="#e1bee7" font-family="monospace">JS</text></svg></div><div class="block-title">Скрипт-блок</div></div>
             </div>
             <div class="matrix-row">
                 <div class="matrix-cell"><div class="matrix-item" data-id="ram"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="#455a64" stroke="#78909c" stroke-width="2"/><path d="M8 12h8" stroke="#b0bec5" stroke-width="2" stroke-linecap="round"/><path d="M14 9l4 3-4 3" fill="none" stroke="#b0bec5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="6" width="3" height="12" rx="1" fill="#546e7a"/></svg></div><div class="block-title">Таран</div></div>
@@ -4937,6 +4965,7 @@
                 particleElements: [],
                 lastObservedBlockType: '__empty__',
                 burnedOut: saved.burnedOut || false,
+                scriptCode: saved.scriptCode || '',
                 timerDelay: saved.timerDelay ?? 5, timerRemaining: 0, timerActive: false,
                 dynamiteTimer: 0, dynamiteActive: false,
                 fogRadius: 3, fogActive: false,
@@ -5287,28 +5316,171 @@
             });
         }
 
+        function loadExampleLevelDirect(name) {
+            const entry = EXAMPLE_LEVELS[name];
+            if (!entry) return;
+            clearGrid();
+            const clonedObjects = JSON.parse(JSON.stringify(entry.objects));
+            clonedObjects.forEach(o => instantiateObject(o));
+            currentDisplays = [];
+            recalculateMultiBlockDisplays();
+            currentWorldName = '';
+            worldNameInput.value = '';
+
+            camX = Math.round(window.innerWidth / 2) - (2 * CELL_SIZE);
+            camY = Math.round(window.innerHeight / 2) - (2 * CELL_SIZE);
+
+            updateObjectsPositions();
+            doGameTick();
+            drawLighting();
+            showLevelCatHelper(name);
+        }
+
         function loadExampleLevel(name) {
             const entry = EXAMPLE_LEVELS[name];
             if (!entry) return;
             showConfirmDialog(`Завантажити приклад «${name}»? Поточна карта буде замінена (незбережене загубиться).`, () => {
-                clearGrid();
-                const clonedObjects = JSON.parse(JSON.stringify(entry.objects));
-                clonedObjects.forEach(o => instantiateObject(o));
-                currentDisplays = [];
-                recalculateMultiBlockDisplays();
-                currentWorldName = '';
-                worldNameInput.value = '';
-
-                camX = Math.round(window.innerWidth / 2) - (2 * CELL_SIZE);
-                camY = Math.round(window.innerHeight / 2) - (2 * CELL_SIZE);
-
-                updateObjectsPositions();
-                doGameTick();
-                drawLighting();
+                loadExampleLevelDirect(name);
                 worldsModal.style.display = 'none';
             });
         }
         // ==================== /ПРИКЛАДИ РІВНІВ ====================
+
+        // ==================== РІВНІ (кіт-посібник) ====================
+        const levelsToggleBtn = document.getElementById('levels-toggle');
+        const levelsModal = document.getElementById('levels-modal');
+        const levelsList = document.getElementById('levels-list');
+        const levelsCloseBtn = document.getElementById('levels-close-btn');
+
+        // Кіт-помічник як у демо: з'являється боку екрана і пояснює рівень крок за кроком
+        const LEVEL_HINTS = {
+            '❤️ LED Матриця 8×8': [
+                'Увімкни важіль — сигнал почне текти.',
+                'Подивись на серце на LED-матриці.',
+                'Клікни по матриці, щоб відкрити редактор кадрів і малювати.',
+            ],
+            '☀️ День і Ніч': [
+                'Сонячна панель дає сигнал вдень.',
+                'Соляна батарея дає сигнал вночі.',
+                'Спостерігай, яка лампа загоряється.',
+            ],
+            '🔐 Пароль і Двері': [
+                'Введи пароль 1234 у термінал пароля.',
+                'Термінал вишле сигнал, коли пароль вірний.',
+                'Сигнал відчинить двері поршнем.',
+            ],
+            '📡 Морзянка SOS': [
+                'Важіль запускає модуль Морзе.',
+                'Модуль вистукує SOS на сирену.',
+                'Слухай ритм сигналів.',
+            ],
+            '🧩 Логічна Головоломка': [
+                'Увімкни обидва важелі одночасно.',
+                'AND-вентиль пропустить сигнал тільки коли обидва вхідні активні.',
+                'Сканер патерну перевіряє правильність коду.',
+            ],
+        };
+
+        function renderLevelsList() {
+            if (!levelsList) return;
+            levelsList.innerHTML = '';
+            Object.keys(EXAMPLE_LEVELS).forEach(name => {
+                let entry = EXAMPLE_LEVELS[name];
+                let row = document.createElement('div');
+                row.className = 'world-row';
+                let firstHint = (LEVEL_HINTS[name] && LEVEL_HINTS[name][0]) || 'Кіт: експериментуй із блоками цього рівня.';
+                row.innerHTML = `
+                    <div class="world-info"><b>${name}</b><br>${entry.desc}<br><span style="opacity:0.85; font-style:italic;">${firstHint}</span></div>
+                    <button class="world-load-btn">▶</button>
+                `;
+                row.querySelector('.world-load-btn').addEventListener('click', () => {
+                    loadExampleLevel(name);
+                    if (levelsModal) levelsModal.style.display = 'none';
+                });
+                levelsList.appendChild(row);
+            });
+        }
+
+        if (levelsToggleBtn) {
+            levelsToggleBtn.addEventListener('click', () => {
+                renderLevelsList();
+                if (levelsModal) levelsModal.style.display = 'flex';
+            });
+        }
+        if (levelsCloseBtn) {
+            levelsCloseBtn.addEventListener('click', () => {
+                if (levelsModal) levelsModal.style.display = 'none';
+            });
+        }
+
+        let levelCatLevelName = null;
+        let levelCatStep = 0;
+
+        function showLevelCatHelper(name) {
+            const helper = document.getElementById('level-cat-helper');
+            const titleEl = document.getElementById('level-cat-title');
+            const textEl = document.getElementById('level-cat-text');
+            const stepEl = document.getElementById('level-cat-step');
+            const nextBtn = document.getElementById('level-cat-next');
+            if (!helper) return;
+            levelCatLevelName = name;
+            levelCatStep = 0;
+            const hints = LEVEL_HINTS[name] || ['Кіт: експериментуй із блоками цього рівня.'];
+            if (titleEl) titleEl.textContent = name;
+            if (stepEl) stepEl.textContent = `Крок ${levelCatStep + 1} / ${hints.length}`;
+            if (textEl) textEl.textContent = hints[levelCatStep];
+            if (nextBtn) {
+                nextBtn.textContent = levelCatStep >= hints.length - 1 ? 'Завершити' : 'Далі';
+            }
+            helper.style.display = 'block';
+        }
+
+        function advanceLevelCat() {
+            const hints = LEVEL_HINTS[levelCatLevelName] || ['Кіт: експериментуй із блоками цього рівня.'];
+            const textEl = document.getElementById('level-cat-text');
+            const stepEl = document.getElementById('level-cat-step');
+            const nextBtn = document.getElementById('level-cat-next');
+            if (levelCatStep < hints.length - 1) {
+                levelCatStep++;
+                if (textEl) textEl.textContent = hints[levelCatStep];
+                if (stepEl) stepEl.textContent = `Крок ${levelCatStep + 1} / ${hints.length}`;
+                if (nextBtn) nextBtn.textContent = levelCatStep >= hints.length - 1 ? 'Завершити' : 'Далі';
+            } else {
+                const helper = document.getElementById('level-cat-helper');
+                if (helper) helper.style.display = 'none';
+                const currentName = levelCatLevelName;
+                levelCatLevelName = null;
+                levelCatStep = 0;
+                // Перехід на наступний рівень після закінчення підказок (як у демо)
+                const levelNames = Object.keys(EXAMPLE_LEVELS);
+                const currentIdx = levelNames.indexOf(currentName);
+                if (currentIdx >= 0 && currentIdx + 1 < levelNames.length) {
+                    loadExampleLevelDirect(levelNames[currentIdx + 1]);
+                }
+            }
+        }
+
+        const levelCatCloseBtn = document.getElementById('level-cat-close');
+        if (levelCatCloseBtn) {
+            levelCatCloseBtn.addEventListener('click', () => {
+                const helper = document.getElementById('level-cat-helper');
+                if (helper) helper.style.display = 'none';
+                levelCatLevelName = null;
+                levelCatStep = 0;
+            });
+        }
+        const levelCatHideBtn = document.getElementById('level-cat-hide');
+        if (levelCatHideBtn) {
+            levelCatHideBtn.addEventListener('click', () => {
+                const helper = document.getElementById('level-cat-helper');
+                if (helper) helper.style.display = 'none';
+            });
+        }
+        const levelCatNextBtn = document.getElementById('level-cat-next');
+        if (levelCatNextBtn) {
+            levelCatNextBtn.addEventListener('click', advanceLevelCat);
+        }
+        // ==================== /РІВНІ (кіт-посібник) ====================
 
         worldsToggleBtn.addEventListener('click', () => {
             worldNameInput.value = currentWorldName;
@@ -8379,6 +8551,19 @@
                     nextActive = true;
                     signalChanVal = hasInput ? (signals[0].channelValue ?? 0) : 0;
                     signalColor = 'purple';
+                } else if (obj.type === 'script_block') {
+                    // Виконуємо користувацький JS-код у пісочниці
+                    if (!obj.scriptCode) obj.scriptCode = 'return hasInput ? (signals[0] && signals[0].channelValue) || 0 : 0;';
+                    let result = 0;
+                    try {
+                        let fn = new Function('signals','hasInput','obj', 'return (function(){' + obj.scriptCode + '})()');
+                        let r = fn(signals, hasInput, obj);
+                        if (typeof r === 'number') result = Math.max(0, Math.min(255, Math.round(r)));
+                        else if (r && typeof r.value === 'number') result = Math.max(0, Math.min(255, Math.round(r.value)));
+                    } catch (e) { console.warn('script_block error:', e); result = 0; }
+                    nextActive = hasInput || result > 0;
+                    signalChanVal = result;
+                    signalColor = hasInput && signals[0] ? (signals[0].color || 'yellow') : 'yellow';
                 } else {
                     nextActive = hasInput;
                 }
@@ -8534,6 +8719,7 @@
                     clampMin:o.clampMin, clampMax:o.clampMax,
                     matrixFrames:o.matrixFrames, matrixMode:o.matrixMode, matrixFrame:o.matrixFrame,
                     matrixFps:o.matrixFps, matrixTrigger:o.matrixTrigger, matrixAutoColor:o.matrixAutoColor, matrixColor:o.matrixColor,
+                    scriptCode:o.scriptCode,
                     burnedOut:o.burnedOut || false
                 });
             }
@@ -9104,6 +9290,7 @@
             multiplexer: 'Збирає кілька входів в один вихід.',
             demultiplexer: 'Розводить один вхід на кілька виходів.',
             signal_ram: 'Комірка памʼяті: памʼятає рівень сигналу.',
+            script_block: 'Скрипт-блок: власний код JavaScript для обробки сигналів та інтерфейсів.',
             ram: 'Таран: при сигналі бʼє вперед по перешкодах.',
             winch: 'Лебідка: підтягує блок позаду ближче (до 2 клітинок).',
             lift_bridge: 'Підйомний міст: піднімає конструкцію на 3 клітинки вгору.',
@@ -9213,7 +9400,216 @@
             hologram: "Поведінка:: проєктує 3D-зображення (прості фігури) за сигналом; Застосування:: візуальні ефекти, інтерфейси",
             smoke_gen: "Поведінка:: створює хмару диму, що блокує сенсори/огляд; Застосування:: маскування, ефекти",
         };
-        function renderGuideList(filter = '') {
+        // ===== МОВА / LANGUAGE =====
+        const LANG = (localStorage.getItem('lang') || 'en');
+        // Англійські переклади описів гайду
+        const GUIDE_TEXT_EN = {
+            script_block: 'Script block: custom JavaScript code for signal processing and interfaces.',
+            adder: 'Input: two signals; Output: sum of levels, clamped to 0-255; Use: summing sensor data, simple computations',
+            subtractor: 'Output: A - B (clamped to 0); Use: comparison, differential measurements',
+            multiplier: 'Output: (A x B) / 255 (scaled); Use: amplification/attenuation, coefficients',
+            divider: 'Output: A / B (B=0 -> 0); Use: normalization, percentages',
+            modulo: 'Output: A mod B; Use: cyclic sequences, indexing',
+            min_max: 'Output: min or max of two inputs (mode selectable); Use: range limiting, stronger signal selection',
+            average: 'Output: arithmetic mean of several inputs (2-4); Use: sensor noise smoothing',
+            level_inverter: 'Output: 255 - A; Use: brightness inversion, dark logic',
+            bit_shifter: 'Input: number + shift count; Output: A << n or A >> n; Use: bit operations, encoding',
+            abs_diff: 'Output: |A - B|; Use: change detector, comparing two sensors',
+            shift_register: 'Behavior: shifts bits on clock, new bit from input; Use: serial-parallel conversion, delays',
+            fifo_queue: 'Behavior: stores up to N values, outputs in order; Use: event buffering, batch processing',
+            lifo_stack: 'Behavior: stores values, outputs last added; Use: nested calls, machine state',
+            ring_buffer: 'Behavior: fixed size, new data overwrites old; Use: signal history, sliding window',
+            encoder: 'Behavior: converts one active of N inputs to binary code; Use: compact state transfer',
+            decoder_n: 'Behavior: activates one of N outputs by binary code; Use: channel selection, addressing',
+            one_shot: 'Behavior: on input edge emits one pulse of fixed duration (1-40 ticks); Use: process triggering, debouncing',
+            pulse_stretcher: 'Behavior: short pulse -> longer output (configurable); Use: matching fast and slow blocks',
+            freq_tx: 'Behavior: transmits signal on selected channel 1-16 wirelessly; Settings: channel, color, gain; Use: reducing wire chaos',
+            freq_rx: 'Behavior: receives signal from selected channel; Use: wireless reception',
+            freq_repeater: 'Behavior: receives on one channel, transmits on another (with gain); Use: range extension, routing',
+            freq_scanner: 'Behavior: scans channels 1-16, outputs active number; Use: signal search, auto-tuning',
+            oscilloscope: 'Behavior: shows signal level over time (sliding window); Use: debugging, dynamics analysis',
+            bar_chart: 'Behavior: bar chart from several inputs; Use: value comparison',
+            spectrum: 'Behavior: splits signal into frequency bands (FFT-like); Use: audio/signal analysis',
+            text_display: 'Behavior: displays text (up to 4 lines), controlled by signal/code; Use: interfaces, messages',
+            digital_clock: 'Behavior: shows game/real time (HH:MM:SS); Use: timers, interfaces',
+            color_matrix: 'Behavior: pixel grid controlled by color per coordinate; Use: large displays, animations',
+            sequencer: 'Behavior: plays note sequence (up to 16 steps) with tempo; Use: music patterns, rhythms',
+            synth: 'Behavior: generates tone of given frequency/waveform (sine/square/saw); Use: sound effects, music',
+            mic_sensor: 'Behavior: outputs ambient sound level; Use: sound reaction, voice control',
+            equalizer: 'Behavior: splits audio into frequency bands and outputs levels; Use: music visualization',
+            audio_recorder: 'Behavior: records audio clip and plays on signal; Use: messages, samples',
+            pipe: 'Behavior: conducts water/lava; fluid flows by gravity/pressure; Use: fluid transport, cooling',
+            pump: 'Behavior: pumps fluid from one side to another on signal; Use: forced fluid supply',
+            valve: 'Behavior: opens/closes fluid flow on signal; Use: flow control',
+            turbine: 'Behavior: flowing fluid spins turbine -> generates signal; Use: converting flow to electricity',
+            tank: 'Behavior: accumulates fluid up to volume; outputs fill level; Use: measurement, storage',
+            fan: 'Behavior: creates airflow moving light blocks; Use: item transport, cooling',
+            spring: 'Behavior: bounces blocks/signals with damping; Use: mechanical systems, toy constructions',
+            sand_block: 'Behavior: falls down until supported; conducts signal; Use: physical puzzles, logistics',
+            gravity_gen: 'Behavior: changes gravity direction/strength in radius; Use: unusual mechanics, flying',
+            magnetic_field: 'Behavior: attracts/repels metal blocks in radius; Use: contactless movement',
+            day_night: 'Behavior: cyclically changes world lighting; outputs level (0=night, 255=day); Use: solar panels, lamps',
+            weather_gen: 'Behavior: generates rain/snow/wind; outputs weather type; Use: dynamic maps',
+            wind_source: 'Behavior: creates wind of given direction/strength; Use: block movement, wind turbines',
+            heater: 'Behavior: raises temperature around; outputs temperature; Use: heating, melting',
+            cooler: 'Behavior: lowers temperature around; Use: cooling, condensation',
+            ultrasonic: 'Behavior: measures distance to nearest block ahead; Use: contactless obstacle detection',
+            color_sensor: 'Behavior: detects color of block in front; Use: sorting, recognition',
+            humidity_sensor: 'Behavior: outputs air humidity level; Use: climate control, plants',
+            pressure_sensor: 'Behavior: reacts to weight/pressure of blocks above; Use: scales, triggers',
+            gas_sensor: 'Behavior: detects gas (from blocks/explosions); Use: safety, alarms',
+            motion_sensor: 'Behavior: detects object movement in radius (PIR-like but wider); Use: security, automation',
+            position_sensor: 'Behavior: outputs own coordinates (X,Y) as signal; Use: navigation, teleport',
+            touch_sensor: 'Behavior: active while touched by block/player; Use: interactive circuits',
+            gear: 'Behavior: transfers rotation between blocks; changes speed; Use: mechanical transmissions',
+            belt: 'Behavior: connects two gears, transfers rotation; Use: complex mechanisms',
+            platform: 'Behavior: horizontal platform moving on signal; Use: transport of blocks/players',
+            rail: 'Behavior: guides moving blocks along a line; Use: logistics routes',
+            door: 'Behavior: opens/closes on signal; Use: barriers, rooms',
+            bridge: 'Behavior: extends/retracts on signal; Use: crossings over chasms',
+            wifi_module: 'Behavior: connects to virtual network, exchanges data; Use: IoT circuits',
+            bluetooth: 'Behavior: short-range exchange with neighboring blocks; Use: local connections',
+            chat_block: 'Behavior: sends text message in multiplayer on signal; Use: notifications, communication',
+            network_client: 'Behavior: sends/receives data via HTTP (URL + method); Use: integration with external services',
+            server_block: 'Behavior: accepts requests and responds with data; Use: local API in circuit',
+            lock: 'Behavior: blocks passage/signal until correct code; Use: access, passwords',
+            key: 'Behavior: unlocks lock on contact/signal; Use: access systems',
+            password_gate: 'Behavior: passes signal only after correct password; Use: circuit protection',
+            mine: 'Behavior: explodes on touch/signal, destroys neighboring blocks; Use: traps, game mechanics',
+            self_destruct: 'Behavior: after N ticks on signal destroys itself and neighbors; Use: temporary constructions',
+            rtc: 'Behavior: outputs current time/date as signals; Use: schedules, time events',
+            calendar: 'Behavior: outputs day of week, month, year; Use: seasonal automation',
+            noise_gen: 'Behavior: generates pseudo-random noise (white/pink); Use: testing, sound effects',
+            tester: 'Behavior: compares output to expected and signals match/mismatch; Use: auto-testing',
+            logger: 'Behavior: records signal history (up to N points) and exports; Use: analysis, debugging',
+            counter_up_down: 'Behavior: counts up/down on signals; has reset; Use: event counting',
+            random_seed: 'Behavior: pseudo-random numbers with given seed (reproducible); Use: deterministic simulations',
+            particle_emitter: 'Behavior: generates particles of given color/shape on signal; Use: effects, indication',
+            light_beam: 'Behavior: emits light beam activating photo sensors; Use: optical circuits, barriers',
+            hologram: 'Behavior: projects 3D image (simple shapes) on signal; Use: visual effects, interfaces',
+            smoke_gen: 'Behavior: creates smoke cloud blocking sensors/view; Use: camouflage, effects',
+        };
+        // Англійські переклади заголовків блоків (matrix)
+        const BLOCK_TITLE_EN = {
+            'Скрипт-блок': 'Script Block',
+            'Суматор': 'Adder',
+            'Віднімач': 'Subtractor',
+            'Множник': 'Multiplier',
+            'Дільник': 'Divider',
+            'Модуль': 'Modulo',
+            'Мін/Макс': 'Min/Max',
+            'Середнє': 'Average',
+            'Інвертор рівня': 'Level Inverter',
+            'Зсув бітів': 'Bit Shifter',
+            'Абсолютна різниця': 'Abs Diff',
+            'Зсувний регістр': 'Shift Register',
+            'Черга FIFO': 'FIFO Queue',
+            'Стек LIFO': 'LIFO Stack',
+            'Кільцевий буфер': 'Ring Buffer',
+            'Кодер (бінарний)': 'Encoder',
+            'Декодер N-в-1': 'Decoder N-to-1',
+            'Одноразовий імпульс': 'One Shot',
+            'Розтягувач імпульсу': 'Pulse Stretcher',
+            'Передавач частоти': 'Freq TX',
+            'Приймач частоти': 'Freq RX',
+            'Ретранслятор': 'Repeater',
+            'Сканер частот': 'Freq Scanner',
+            'Осцилограф': 'Oscilloscope',
+            'Гістограма': 'Bar Chart',
+            'Спектр-аналізатор': 'Spectrum',
+            'Текстовий дисплей': 'Text Display',
+            'Цифровий годинник': 'Digital Clock',
+            'Кольорова матриця': 'Color Matrix',
+            'Секвенсор': 'Sequencer',
+            'Синтезатор': 'Synth',
+            'Мікрофон-датчик': 'Mic Sensor',
+            'Еквалайзер': 'Equalizer',
+            'Записувач звуку': 'Audio Recorder',
+            'Труба (рідина)': 'Pipe',
+            'Насос': 'Pump',
+            'Клапан': 'Valve',
+            'Турбіна': 'Turbine',
+            'Резервуар': 'Tank',
+            'Вентилятор': 'Fan',
+            'Пружина': 'Spring',
+            'Пісок (сипучий)': 'Sand',
+            'Генератор гравітації': 'Gravity Gen',
+            'Магнітне поле': 'Magnetic Field',
+            'День/Ніч': 'Day/Night',
+            'Погодний генератор': 'Weather Gen',
+            'Джерело вітру': 'Wind Source',
+            'Нагрівач': 'Heater',
+            'Охолоджувач': 'Cooler',
+            'Ультразвуковий датчик': 'Ultrasonic',
+            'Датчик кольору': 'Color Sensor',
+            'Датчик вологості': 'Humidity Sensor',
+            'Датчик тиску': 'Pressure Sensor',
+            'Датчик газу': 'Gas Sensor',
+            'Датчик руху': 'Motion Sensor',
+            'Датчик позиції': 'Position Sensor',
+            'Сенсор дотику': 'Touch Sensor',
+            'Шестерня': 'Gear',
+            'Ремінь/конвеєр-з'єднувач': 'Belt',
+            'Платформа-ліфт': 'Platform',
+            'Рейка': 'Rail',
+            'Двері': 'Door',
+            'Міст': 'Bridge',
+            'Wi-Fi модуль': 'WiFi Module',
+            'Bluetooth': 'Bluetooth',
+            'Чат-блок': 'Chat Block',
+            'Мережевий клієнт': 'Network Client',
+            'Сервер-блок': 'Server Block',
+            'Замок': 'Lock',
+            'Ключ': 'Key',
+            'Парольний шлюз': 'Password Gate',
+            'Міна': 'Mine',
+            'Самознищення': 'Self Destruct',
+            'Годинник реального часу': 'RTC',
+            'Календар': 'Calendar',
+            'Генератор шуму': 'Noise Gen',
+            'Тестер': 'Tester',
+            'Логер': 'Logger',
+            'Реверсивний лічильник': 'Counter Up/Down',
+            'Генератор з початковим значенням': 'Random Seed',
+            'Випромінювач частинок': 'Particle Emitter',
+            'Світловий промінь': 'Light Beam',
+            'Голограма': 'Hologram',
+            'Генератор диму': 'Smoke Gen',
+            'Медіа 2.0': 'Media 2.0',
+            'Напівпрозорий Дисплей': 'Trans Display',
+            'LED Стрічка': 'LED Strip',
+            'Прожектор': 'Projector',
+            'Лазерний Указник': 'Laser Pointer',
+            'Світловий Бар'єр': 'Light Barrier',
+            'Скло': 'Glass',
+            'ІЧ Передатчик': 'IR Transmitter',
+            'Затримка Передачі': 'Signal Delay',
+            'Дзеркало Стіна': 'Mirror Wall',
+            'Зашифрована Стіна': 'Encrypted Wall',
+            'Захисний Блок': 'Protected Block',
+            'Енергетичний Щит': 'Energy Shield',
+            'Сенсор Наближення': 'Proximity Sensor',
+            'Годинн. Перемикач': 'Timed Switch',
+            'Датчик Тиску': 'Pressure Plate',
+            'Сейсмограф': 'Seismograph',
+            'Таран': 'Ram',
+            'Лебідка': 'Winch',
+            'Підйомний міст': 'Lift Bridge',
+            'Конвеєр': 'Conveyor',
+            'Магнітна Лебідка': 'Mag Winch',
+            'Частотн. Фільтр': 'Freq Filter',
+            'Підйомник': 'Elevator',
+            'Шифратор': 'Encryptor',
+            'Декодер': 'Decoder',
+            'Порівн. Частоти': 'Freq Comparator',
+            'Мультиплексор': 'Multiplexer',
+            'Демультиплексор': 'Demultiplexer',
+            'RAM-регістр': 'RAM Register',
+        };
+        // Вибір словника за мовою
+        function T(str) { return (LANG === 'en' && GUIDE_TEXT_EN[str]) ? GUIDE_TEXT_EN[str] : str; }
+        function TL(str) { return (LANG === 'en' && BLOCK_TITLE_EN[str]) ? BLOCK_TITLE_EN[str] : str; }
+        // ===== /МОВА =====
             const listEl = document.getElementById('guide-list');
             listEl.innerHTML = '';
             const q = (filter || '').trim().toLowerCase();
@@ -9225,7 +9621,8 @@
                 const titleEl = cell.querySelector('.block-title');
                 const title = titleEl ? titleEl.textContent.trim() : type;
                 const svgEl = item.querySelector('svg');
-                const desc = GUIDE_TEXT[type] || 'Клікни по блоку на карті, щоб побачити його налаштування.';
+                const descRaw = GUIDE_TEXT[type] || 'Клікни по блоку на карті, щоб побачити його налаштування.';
+                const desc = (LANG === 'en') ? (GUIDE_TEXT_EN[type] || descRaw) : descRaw;
                 if (q && !(title.toLowerCase().includes(q) || desc.toLowerCase().includes(q) || type.includes(q))) return;
                 count++;
                 const row = document.createElement('div');
@@ -9273,6 +9670,14 @@
         });
         setSimulationSpeed(5);
 
+        // Застосувати переклад заголовків блоків, якщо мова англійська
+        if (LANG === 'en') {
+            document.querySelectorAll('.block-title').forEach(el => {
+                const t = el.textContent.trim();
+                if (BLOCK_TITLE_EN[t]) el.textContent = BLOCK_TITLE_EN[t];
+            });
+            document.title = 'Logic Arrows';
+        }
         startGameLoop();
 
         if ('serviceWorker' in navigator) {
@@ -9297,7 +9702,7 @@
                 overlay = document.createElement('div');
                 overlay.id = 'tut-overlay';
                 overlay.className = 'tut-overlay';
-                overlay.innerHTML = '<div class="tut-card"><div class="tut-progress" id="tut-progress"></div><h2 id="tut-title"></h2><p id="tut-text"></p><div class="tut-actions"><button class="tut-btn skip" id="tut-skip">Пропустити</button><button class="tut-btn next" id="tut-next">Далі</button></div></div>';
+                overlay.innerHTML = '<div class="tut-card"><div class="tut-cat" aria-label="Кіт-посібник">🐱</div><div class="tut-progress" id="tut-progress"></div><h2 id="tut-title"></h2><p id="tut-text"></p><div class="tut-actions"><button class="tut-btn skip" id="tut-skip">Пропустити</button><button class="tut-btn next" id="tut-next">Далі</button></div></div>';
                 document.body.appendChild(overlay);
             }
             const titleEl = document.getElementById('tut-title');
@@ -9323,9 +9728,10 @@
             }
             nextBtn.addEventListener('click', next);
             skipBtn.addEventListener('click', close);
-            // show on first visit
-            let seen = false;
-            try { seen = localStorage.getItem(TUT_KEY) === '1'; } catch(e) {}
+            // system thinks tutorial is completed
+            try { localStorage.setItem(TUT_KEY, '1'); } catch(e) {}
+            let seen = true;
+            try { seen = localStorage.getItem(TUT_KEY) === '1'; } catch(e) { seen = true; }
 if (!seen) { idx = 0; showStep(); overlay.classList.add('show'); }
             // expose skip trigger
             window.skipTutorial = close;
