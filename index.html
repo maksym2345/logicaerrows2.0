@@ -9549,7 +9549,7 @@
             'Датчик позиції': 'Position Sensor',
             'Сенсор дотику': 'Touch Sensor',
             'Шестерня': 'Gear',
-            'Ремінь/конвеєр-з'єднувач': 'Belt',
+            "Ремінь/конвеєр-з'єднувач": 'Belt',
             'Платформа-ліфт': 'Platform',
             'Рейка': 'Rail',
             'Двері': 'Door',
@@ -9580,7 +9580,7 @@
             'LED Стрічка': 'LED Strip',
             'Прожектор': 'Projector',
             'Лазерний Указник': 'Laser Pointer',
-            'Світловий Бар'єр': 'Light Barrier',
+            "Світловий Бар'єр": 'Light Barrier',
             'Скло': 'Glass',
             'ІЧ Передатчик': 'IR Transmitter',
             'Затримка Передачі': 'Signal Delay',
@@ -9610,6 +9610,7 @@
         function T(str) { return (LANG === 'en' && GUIDE_TEXT_EN[str]) ? GUIDE_TEXT_EN[str] : str; }
         function TL(str) { return (LANG === 'en' && BLOCK_TITLE_EN[str]) ? BLOCK_TITLE_EN[str] : str; }
         // ===== /МОВА =====
+        function renderGuideList(filter = '') {
             const listEl = document.getElementById('guide-list');
             listEl.innerHTML = '';
             const q = (filter || '').trim().toLowerCase();
